@@ -1,0 +1,27 @@
+from fastapi import FastAPI, HTTPException
+import httpx
+
+app = FastAPI()
+
+# 🔹 PUT THE WEBSITE YOU WANT TO CONNECT TO HERE
+EXTERNAL_API = "https://bypass.tools/"
+
+@app.get("/process")
+async def process(url: str):
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                EXTERNAL_API,
+                params={"url": url}
+            )
+
+        if response.status_code != 200:
+            raise HTTPException(status_code=400, detail="External site error")
+
+        return {
+            "status": "success",
+            "result": response.text
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
